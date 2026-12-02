@@ -72,6 +72,9 @@
   // 고정 렌즈 (렌즈 항목 BUILTIN): EB-L890E/L895E/L890U/L895U/L790U/L690U 사양서 p.27
   put(['EB-L895U', 'EB-L890U', 'EB-L790U', 'EB-L690U'], { BUILTIN: [30, 30] }, '엡손 사양서 EB-L890E/L895E series Rev01');
 
+  // EB-1960/1950/1930 사용설명서 Rev.A p.37: 상하 약 30°, 좌우 약 30°
+  put(['EB-1960'], { BUILTIN: [30, 30] }, '엡손 사용설명서 EB-1960 series Rev.A');
+
   root.EPC = root.EPC || {};
   root.EPC.KEYSTONE = BY_PROJECTOR;
   if (typeof module !== 'undefined') module.exports = BY_PROJECTOR;
