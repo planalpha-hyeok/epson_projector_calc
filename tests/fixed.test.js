@@ -79,7 +79,7 @@ test('고정 렌즈: 공식 확인 기종은 출처가 있고, 자료 없는 기
   const fixed = PROJECTORS.filter((p) => p.type === 'FIXED');
   fixed.filter((p) => p.verified).forEach((p) => assert.ok(p.source && /엡손 (사양서|사용설명서)/.test(p.source), p.id));
   const noData = fixed.filter((p) => !p.verified);
-  assert.strictEqual(fixed.length - noData.length, 27);
+  assert.strictEqual(fixed.length - noData.length, 28);
   // 공식 자료가 없는 기종은 광학 수치를 갖지 않음
   noData.forEach((p) => assert.ok(p.noData && p.lens === null, p.id));
   assert.ok(noData.some((p) => p.id === 'EB-L695U') && noData.some((p) => p.id === 'EB-2250U'));
@@ -109,5 +109,15 @@ test('EB-1960: 사용설명서 p.130 투사거리 표와 렌즈 중심~스크린
     // 화면 하단 = 영상 중심 - 화면 높이/2, 영상 중심 = 렌즈 + 39.5% × 패널 높이
     const base = (0.395 * d.panel.h - d.screen.h / 2) / 10;
     near(base, b, 1.5, `EB-1960 ${i}" ${r} 하단`);
+  });
+});
+
+test('EB-X31: 사용설명서 p.149~150 투사거리 표와 렌즈 중심~스크린 하단', () => {
+  [[30, '4:3', 89, 107, -5], [100, '4:3', 302, 363, -17], [300, '4:3', 912, 1095, -51],
+   [28, '16:9', 90, 109, 1], [100, '16:9', 329, 396, 2], [275, '16:9', 910, 1093, 6]].forEach(([i, r, mn, mx, b]) => {
+    const d = dist('EB-X31', i, r);
+    near(d.distWide * 100, mn, 1.5, `EB-X31 ${i}" ${r} WIDE`);
+    near(d.distTele * 100, mx, 1.5, `EB-X31 ${i}" ${r} TELE`);
+    near((0.389 * d.panel.h - d.screen.h / 2) / 10, b, 1.5, `EB-X31 ${i}" ${r} 하단`);
   });
 });

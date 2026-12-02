@@ -75,6 +75,9 @@
   // EB-1960/1950/1930 사용설명서 Rev.A p.37: 상하 약 30°, 좌우 약 30°
   put(['EB-1960'], { BUILTIN: [30, 30] }, '엡손 사용설명서 EB-1960 series Rev.A');
 
+  // EB-X31: 엡손 호주 제품 사양 페이지 Keystone Correction Vertical -30~+30, Horizontal -30~+30
+  put(['EB-X31'], { BUILTIN: [30, 30] }, '엡손 호주 EB-X31 제품 사양');
+
   root.EPC = root.EPC || {};
   root.EPC.KEYSTONE = BY_PROJECTOR;
   if (typeof module !== 'undefined') module.exports = BY_PROJECTOR;
