@@ -2,7 +2,7 @@
  * 진입점: 상태 관리 + 이벤트 연결
  */
 (function (root) {
-  const { LENS_CLASSES, SERIES, PROJECTORS, LIGHT_OUTPUT, calc, catalog, install, match, diagram, room, units, report, ui, extras, persist } = root.EPC;
+  const { LENS_CLASSES, SERIES, PROJECTORS, LIGHT_OUTPUT, calc, catalog, install, match, diagram, room, units, report, ui, extras, persist, screenRange } = root.EPC;
   const $ = ui.$;
 
   // 선택 단위로 입력받는 칸 (단위 변경 시 값을 환산해 유지)
@@ -51,7 +51,7 @@
     return { w: w, h: h };
   }
 
-  function buildWarnings(p, lens, res) {
+  function buildWarnings(p, lens, res, rev) {
     const out = [];
     if (p.note) out.push(p.verified ? `[참고] ${p.note}` : `[미검증] ${p.note}`);
 
@@ -63,8 +63,20 @@
           ? `[비율] 스크린이 패널(${p.nativeAspect})보다 가로로 넓어 가로 맞춤으로 계산했습니다. 패널의 남는 위아래 부분(검은 여백)은 스크린 밖으로 나갑니다.`
           : `[비율] 스크린이 패널(${p.nativeAspect})보다 세로로 길어 세로 맞춤으로 계산했습니다. 패널의 남는 좌우 부분(검은 여백)은 스크린 밖으로 나갑니다.`);
       }
+      const sizeWarn = screenRange.check(p, lens, res.panel.diagInch);
+      if (sizeWarn) out.push(sizeWarn);
     }
 
+    if (!res && rev && rev.wide && rev.tele) {
+      // 투사거리 입력: 줌 전체 범위(tele~wide)가 지원 범위 밖일 때만 경고
+      const lo = Math.min(rev.wide.panel.diagInch, rev.tele.panel.diagInch);
+      const hi = Math.max(rev.wide.panel.diagInch, rev.tele.panel.diagInch);
+      const rg = screenRange.rangeFor(p, lens);
+      if (rg && (hi < rg.min - 0.5 || lo > rg.max + 0.5)) {
+        const note = rg.note ? ` (${rg.note})` : '';
+        out.push(`[화면 크기] 이 거리에서 나오는 화면(${Math.round(lo)}~${Math.round(hi)}인치)이 사양서 지원 범위(${rg.min}~${rg.max}인치, 패널 비율 기준)를 벗어납니다${note}. 출처: ${rg.src}`);
+      }
+    }
     if (lens.zoomNote) out.push(`[줌] ${lens.zoomNote}`);
     if (p.series === 'UST') {
       out.push('[초단초점] 초단초점 기종은 거리 측정 기준점이 기종마다 다릅니다. 설치 전 해당 매뉴얼의 투사거리 표를 확인하세요.');
@@ -256,7 +268,7 @@
       updateMatches(screen);
     }
 
-    const warnings = buildWarnings(p, lens, res);
+    const warnings = buildWarnings(p, lens, res, rev);
     ui.renderWarnings(warnings);
     const inst = updateInstall(p, res, lens);
     const roomLines = updateDiagrams(p, res, lens, inst);
