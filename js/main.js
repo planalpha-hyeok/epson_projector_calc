@@ -2,7 +2,7 @@
  * 진입점: 상태 관리 + 이벤트 연결
  */
 (function (root) {
-  const { LENS_CLASSES, SERIES, PROJECTORS, LIGHT_OUTPUT, calc, catalog, install, match, diagram, room, units, report, ui, extras } = root.EPC;
+  const { LENS_CLASSES, SERIES, PROJECTORS, LIGHT_OUTPUT, calc, catalog, install, match, diagram, room, units, report, ui, extras, persist } = root.EPC;
   const $ = ui.$;
 
   // 선택 단위로 입력받는 칸 (단위 변경 시 값을 환산해 유지)
@@ -263,6 +263,7 @@
     if (state.mode === 'DIST') updateMatches(null);
     const extraLines = extras.update({ p, lens, res, mode: state.mode, unit: state.unit, inst, light }).concat(roomLines);
     state.lastReport = report.build(Object.assign(base, inst, { res, rev, distMm, warnings, extraLines }));
+    persist.save(snapshot());
   }
 
   function onProjectorChange() {
@@ -273,14 +274,69 @@
     update();
   }
 
-  function onFilterChange() {
+  function renderFilteredList() {
     const series = $('seriesSelect').value;
     const q = $('modelSearch').value.trim().toLowerCase();
     const list = PROJECTORS.filter((p) =>
       (series === 'ALL' || p.series === series) &&
       (q === '' || p.model.toLowerCase().includes(q) || p.id.toLowerCase().includes(q)));
     ui.renderProjectorList(list, $('modelSearch').value.trim());
+  }
+
+  function onFilterChange() {
+    renderFilteredList();
     onProjectorChange();
+  }
+
+  /** 현재 입력값 (저장·공유용) */
+  function snapshot() {
+    const fields = {};
+    [...persist.SELECTS, ...persist.NUMBERS, ...persist.TEXTS].forEach((id) => { fields[id] = $(id).value; });
+    return { mode: state.mode, ratioTouched: state.ratioTouched, fields };
+  }
+
+  /** select 에 그 값의 항목이 있을 때만 바꿈 */
+  function setSelect(id, v) {
+    const el = $(id);
+    if (v !== undefined && Array.from(el.options).some((o) => o.value === v)) el.value = v;
+  }
+
+  /** 저장된 입력값 또는 공유 링크 값을 화면에 적용 */
+  function restore(s) {
+    const f = s.fields;
+    setSelect('unitSelect', f.unitSelect);
+    state.unit = $('unitSelect').value;
+    ui.setUnitLabels(state.unit);
+    setSelect('seriesSelect', f.seriesSelect);
+    if (f.modelSearch !== undefined) $('modelSearch').value = f.modelSearch;
+    renderFilteredList();
+    setSelect('projectorSelect', f.projectorSelect);
+    const p = currentProjector();
+    if (p) ui.renderLensList(lensesFor(p), p.type !== 'FIXED');
+    setSelect('lensSelect', f.lensSelect);
+    state.ratioTouched = !!s.ratioTouched;
+    if (p && !state.ratioTouched) $('screenRatio').value = p.nativeAspect;
+    else setSelect('screenRatio', f.screenRatio);
+    setSelect('mountSelect', f.mountSelect);
+    persist.NUMBERS.forEach((id) => { if (f[id] !== undefined) $(id).value = f[id]; });
+    state.mode = s.mode || 'INCH';
+    ui.setMode(state.mode);
+    update();
+  }
+
+  function onShareLink() {
+    const url = `${root.location.origin}${root.location.pathname}#${persist.encode(snapshot())}`;
+    const box = $('copyFallback');
+    box.hidden = true;
+    copyText(url)
+      .then(() => ui.setCopyStatus('링크를 복사했습니다. 받은 사람이 열면 같은 입력값으로 계산됩니다.'))
+      .catch(() => {
+        box.value = url;
+        box.hidden = false;
+        box.focus();
+        box.select();
+        ui.setCopyStatus('자동 복사가 막혀 있습니다. 아래 링크를 길게 눌러(또는 Ctrl+C) 직접 복사하세요.');
+      });
   }
 
   function setMode(mode) {
@@ -353,10 +409,17 @@
     $('tabDist').addEventListener('click', () => setMode('DIST'));
     $('copyBtn').addEventListener('click', onCopy);
     $('printBtn').addEventListener('click', () => root.print());
+    $('shareBtn').addEventListener('click', onShareLink);
     extras.OTHER_INPUTS.forEach((id) => $(id).addEventListener('input', update));
     state.unit = $('unitSelect').value;
     ui.setUnitLabels(state.unit);
-    onFilterChange();
+    // 공유 링크로 열었으면 그 값, 아니면 이 기기에 저장된 마지막 입력값.
+    // 첫 계산(update)이 저장을 덮어쓰기 전에 읽어 둠
+    const fromLink = persist.decode(root.location.hash);
+    const saved = fromLink || persist.load();
+    if (saved) restore(saved); else onFilterChange();
+    // 링크 값은 한 번만 적용 (이후 새로고침은 이 기기 저장값 사용)
+    if (fromLink && root.history.replaceState) root.history.replaceState(null, '', root.location.pathname + root.location.search);
   }
 
   init();

@@ -133,7 +133,8 @@
 
     <div class="actions">
       <button type="button" class="btn" id="copyBtn">결과 복사</button>
-      <button type="button" class="btn ghost" id="printBtn">인쇄 / PDF</button>
+      <button type="button" class="btn ghost" id="shareBtn">링크 복사</button>
+      <button type="button" class="btn ghost" id="printBtn" title="인쇄 창에서 PDF로 저장할 수 있습니다">인쇄</button>
     </div>
     <p class="note" id="copyStatus" role="status"></p>
     <textarea id="copyFallback" class="copy-fallback" rows="8" readonly hidden aria-label="복사할 결과"></textarea>
@@ -334,6 +335,7 @@
   <script src="js/report.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/extras.js"></script>
+  <script src="js/persist.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
