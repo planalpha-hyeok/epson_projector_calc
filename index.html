@@ -22,7 +22,7 @@
       <h1>투사거리 계산기</h1>
       <p>EPSON · 사양서 공식 기준 · 비공식</p>
     </div>
-    <button type="button" class="theme-btn" id="themeBtn" aria-label="화면 테마 바꾸기">테마: 자동</button>
+    <button type="button" class="theme-btn" id="themeBtn">테마: 자동</button>
   </header>
 
   <button type="button" class="btn install-btn" id="installBtn" hidden>📲 앱으로 설치 (홈 화면)</button>
@@ -40,6 +40,7 @@
         <input type="text" id="modelSearch" placeholder="예: L735, PU2220, 805">
       </div>
     </div>
+    <p class="note" id="searchMsg" role="status"></p>
     <div class="field">
       <label for="projectorSelect">프로젝터</label>
       <select id="projectorSelect"></select>
@@ -50,10 +51,10 @@
     </div>
 
     <div class="tab-row">
-      <div class="tab-group" role="tablist">
-        <button type="button" class="tab-btn active" id="tabInch">인치</button>
-        <button type="button" class="tab-btn" id="tabCustom">가로×세로</button>
-        <button type="button" class="tab-btn" id="tabDist">거리→화면</button>
+      <div class="tab-group">
+        <button type="button" class="tab-btn active" id="tabInch" aria-pressed="true">인치</button>
+        <button type="button" class="tab-btn" id="tabCustom" aria-pressed="false">가로×세로</button>
+        <button type="button" class="tab-btn" id="tabDist" aria-pressed="false">거리→화면</button>
       </div>
       <select id="unitSelect" class="unit-select" aria-label="길이 단위">
         <option value="m">m</option>
@@ -134,7 +135,7 @@
       <button type="button" class="btn" id="copyBtn">결과 복사</button>
       <button type="button" class="btn ghost" id="printBtn">인쇄 / PDF</button>
     </div>
-    <p class="note" id="copyStatus"></p>
+    <p class="note" id="copyStatus" role="status"></p>
     <textarea id="copyFallback" class="copy-fallback" rows="8" readonly hidden aria-label="복사할 결과"></textarea>
   </section>
 
@@ -306,7 +307,7 @@
       <p class="source" id="specSource"></p>
       <ul class="note">
         <li>거리 = 엡손 사양서 공식 (a × 패널 영상 대각선 인치 + b). 화면 비율이 패널과 다르면 사양서와 같은 방식(가로 또는 세로 맞춤)으로 계산합니다.</li>
-        <li>계산값은 근사치입니다. 실제 설치 전 해당 기종 매뉴얼로 확인하세요. 인쇄 / PDF 는 파일(index.html)로 열었을 때만 동작합니다.</li>
+        <li>계산값은 근사치입니다. 실제 설치 전 해당 기종 매뉴얼로 확인하세요.</li>
       </ul>
     </div>
   </details>

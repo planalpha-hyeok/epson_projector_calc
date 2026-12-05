@@ -279,7 +279,7 @@
     const list = PROJECTORS.filter((p) =>
       (series === 'ALL' || p.series === series) &&
       (q === '' || p.model.toLowerCase().includes(q) || p.id.toLowerCase().includes(q)));
-    ui.renderProjectorList(list);
+    ui.renderProjectorList(list, $('modelSearch').value.trim());
     onProjectorChange();
   }
 

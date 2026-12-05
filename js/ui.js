@@ -21,10 +21,14 @@
     fillSelect($('seriesSelect'), series, (s) => s.id, (s) => s.label);
   }
 
-  function renderProjectorList(list) {
+  /** @param {string} query 검색어 (결과가 없을 때 안내 문구에 사용) */
+  function renderProjectorList(list, query) {
     const select = $('projectorSelect');
+    $('searchMsg').textContent = list.length === 0
+      ? `${query ? `'${query}'에 맞는 모델이 없습니다. ` : '이 제품군에 모델이 없습니다. '}검색어를 지우거나 제품군을 '전체 시리즈'로 바꾸세요.`
+      : '';
     if (list.length === 0) {
-      fillSelect(select, [null], () => '', () => '검색된 모델이 없습니다.');
+      fillSelect(select, [null], () => '', () => '검색 결과 없음');
       return;
     }
     fillSelect(select, list, (p) => p.id, (p) => `${p.model} (${p.lm} / ${p.res})`);
@@ -180,6 +184,10 @@
     $('tabInch').classList.toggle('active', mode === 'INCH');
     $('tabCustom').classList.toggle('active', mode === 'CUSTOM');
     $('tabDist').classList.toggle('active', mode === 'DIST');
+    // 선택 상태를 화면낭독기에도 전달
+    $('tabInch').setAttribute('aria-pressed', String(mode === 'INCH'));
+    $('tabCustom').setAttribute('aria-pressed', String(mode === 'CUSTOM'));
+    $('tabDist').setAttribute('aria-pressed', String(mode === 'DIST'));
     // display 값은 CSS(grid) 기본값을 쓰도록 '' 로 되돌림
     $('inchInputSection').style.display = mode === 'INCH' ? '' : 'none';
     $('customInputSection').style.display = mode === 'CUSTOM' ? '' : 'none';
