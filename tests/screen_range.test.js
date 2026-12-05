@@ -41,7 +41,7 @@ test('경고: 범위 밖만, 자료 없는 기종은 검사 안 함', () => {
   assert.strictEqual(sr.check(p, null, 200.3), null, '반올림 여유');
   assert.match(sr.check(p, null, 250), /50~200인치/);
   assert.match(sr.check(p, null, 40), /현재 40인치/);
-  assert.strictEqual(sr.check(P('EB-2250U'), null, 1000), null);
+  assert.strictEqual(sr.check(P('EB-E01'), null, 1000), null);
   const q = P('EB-PU2010B');
   assert.strictEqual(sr.check(q, L(q, 'ELPLM15'), 20), null, '확인 안 된 본체');
 });

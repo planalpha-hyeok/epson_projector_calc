@@ -21,6 +21,11 @@
   const S_1485 = '엡손 EB-1485Fi 사양서';
   const S_1960 = '엡손 사용설명서 EB-1960/1950/1940W/1930 User\'s Guide Rev.A';
   const S_X31 = '엡손 사용설명서 EB-S31/X31 계열 User\'s Guide';
+  const S_2265 = '엡손 사용설명서 PowerLite 975W/2040~2265U User\'s Guide (Image size)';
+  const S_2042 = '엡손 사용설명서 PowerLite 2042/2142W/2247U User\'s Guide (Image size)';
+  const S_992 = '엡손 사용설명서 PowerLite E20/X49/W49/982W/992F User\'s Guide (Image size)';
+  const S_L615 = '엡손 사용설명서 PowerLite L400U/L510U/L610U User\'s Guide (Image size)';
+  const S_L255 = '엡손 사양서 EB-L255F/L250F/L200F/L200W/L200X Rev.1.1 (Screen size)';
   const N_MB62 = (lo, hi) => `벽걸이 금구 ELPMB62 사용 시 ${lo}~${hi}인치`;
 
   const BY_MODEL = {
@@ -39,7 +44,14 @@
     'EB-755F': r(65, 120, S_735), 'EB-750F': r(65, 120, S_735),
     'EB-735Fi': r(65, 100, S_735), 'EB-725W': r(65, 120, S_735),
     'EB-1485Fi': r(65, 100, S_1485),
-    'EB-1960': r(30, 300, S_1960), 'EB-X31': r(30, 300, S_X31)
+    'EB-1960': r(30, 300, S_1960), 'EB-X31': r(30, 300, S_X31),
+    'EB-2265U': r(50, 300, S_2265), 'EB-2255U': r(50, 300, S_2265), 'EB-2250U': r(50, 300, S_2265),
+    'EB-2165W': r(30, 300, S_2265), 'EB-2065': r(30, 300, S_2265), 'EB-2055': r(30, 300, S_2265),
+    'EB-2155W': r(29, 280, S_2265), 'EB-2042': r(30, 300, S_2042),
+    'EB-992F': r(30, 300, S_992), 'EB-982W': r(29, 280, S_992),
+    'EB-L610U': r(50, 500, S_L615), 'EB-L510U': r(50, 500, S_L615), 'EB-L400U': r(50, 500, S_L615),
+    'EB-L255F': r(40, 500, S_L255), 'EB-L250F': r(40, 500, S_L255), 'EB-L200F': r(40, 500, S_L255),
+    'EB-L200W': r(29, 282, S_L255)
   };
 
   // ---- 교체형: 본체 그룹별 렌즈 범위 (def = 목록에 없는 렌즈) ----

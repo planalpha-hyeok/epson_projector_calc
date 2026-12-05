@@ -106,6 +106,38 @@
     ust: ust(2.8051, 6.1428, 16.2671, 19.6048, -62.67), source: SRC_735 };
   const O_810 = { wide: [0.37435, -2.13581], tele: [0.50538, -2.13581], shiftNote: '초단초점. 높이 관련 공식은 사양서에서 확인하지 못함', source: SRC_810 };
 
+  // ---- 엡손 미국 매뉴얼(PowerLite 동일 기종) 투사거리 표 / 엡손 유럽 사양서 ----
+  //   표만 있는 기종은 표의 패널 비율 행을 직선 근사. 수직 위치는 표의 렌즈 중심~스크린 하단 값에서 환산
+  const FIX_NOTE = '렌즈 시프트 없음. 수직 위치는 매뉴얼 표의 렌즈 중심~스크린 하단 값에서 환산한 고정값';
+  const FIT_NOTE = (n) => `거리 공식은 매뉴얼 투사거리 표(${n}행)를 직선 근사한 값 (표와 차이 1 cm 이내)`;
+  const SRC_2265 = '엡손 사용설명서 PowerLite 975W/2040/2055/2065/2140W/2155W/2165W/2245U/2250U/2255U/2265U User\'s Guide (Projection Distance, 사양) — 미국판 동일 기종';
+  const SRC_2042 = '엡손 사용설명서 PowerLite 2042/2142W/2247U User\'s Guide (Projection Distance, 사양) — 미국판 동일 기종';
+  const SRC_992 = '엡손 사용설명서 PowerLite E20/X49/W49/118/119W/982W/992F/1288 User\'s Guide (Projection Distance, 사양) — 미국판 동일 기종';
+  const SRC_L615 = '엡손 사용설명서 PowerLite L400U/L500W/L510U/L610/L610U/L610W/L615U User\'s Guide (Projection Distance, 사양) — 미국판 동일 기종';
+  const SRC_L255 = '엡손 사양서 EB-L255F/L250F/L200F/L200W/L200X Rev.1.1 (Projection Distance Formula)';
+  // 2165W/2250U/2255U/2265U: 표 4행 (50·80·100·150")
+  const O_2265 = { wide: [3.0, -4.0], tele: [4.9491, -4.1604], shift: { v: [41.0, 41.0], h: [0, 0] },
+    shiftNote: FIX_NOTE, zoomNote: FIT_NOTE(4), source: SRC_2265 };
+  // 982W / 2155W: 두 매뉴얼의 표 값이 같음. 982W 표 8행으로 근사 (982W 표의 35"·100" 행은 오기로 보여 제외)
+  const O_982 = { wide: [3.028, -2.866], tele: [4.9059, -2.5441], shift: { v: [47.5, 47.5], h: [0, 0] },
+    shiftNote: FIX_NOTE, zoomNote: FIT_NOTE(8), source: SRC_992 };
+  const O_2155 = Object.assign({}, O_982, { source: SRC_2265 + ' / 표 값이 같은 982W 표로 근사' });
+  // 2042 / 2055 / 2065: 표 값이 EB-1960 표와 같아 EB-1960 공식(10행 근사) 사용
+  //   2042 매뉴얼 표 제목은 16:10 으로 적혀 있으나 값은 2065 의 4:3 표와 같음 (XGA 기종)
+  const O_2065 = Object.assign({}, O_1960, { source: SRC_2265 + ' / 표 값이 EB-1960 과 같음' });
+  const O_2042 = Object.assign({}, O_1960, { source: SRC_2042 + ' / 표 값이 EB-1960 과 같음' });
+  const O_992 = { wide: [2.968, -2.2644], tele: [4.8107, -2.6462], shift: { v: [50.0, 50.0], h: [0, 0] },
+    shiftNote: FIX_NOTE, zoomNote: FIT_NOTE(10), source: SRC_992 };
+  // L400U / L510U / L610U: 표 값이 L630U 계열(STD)과 같음
+  const O_L610 = Object.assign({}, STD, { shift: { v: [-50, 50], h: [-20, 20] }, source: SRC_L615 + ' / 표 값이 STD 공식과 같음' });
+  const O_L400 = Object.assign({}, STD, { shift: { v: [46.4, 46.4], h: [0, 0] }, shiftNote: FIX_NOTE,
+    source: SRC_L615 + ' / 표 값이 STD 공식과 같음' });
+  // L255F/L250F/L200F (16:9), L200W (16:10): 사양서 공식. 수직 위치는 렌즈 중심~스크린 하단 공식에서 환산
+  const O_L255 = { wide: [2.9281, -3.418], tele: [4.7337, -3.3404], shift: { v: [49.5, 49.5], h: [0, 0] },
+    shiftNote: '렌즈 시프트 없음. 수직 위치는 사양서의 렌즈 중심~스크린 하단 공식(-0.00649×인치)에서 환산한 고정값', source: SRC_L255 };
+  const O_L200W = { wide: [3.0264, -2.76], tele: [4.90715, -2.7897], shift: { v: [47.6, 47.6], h: [0, 0] },
+    shiftNote: '렌즈 시프트 없음. 수직 위치는 사양서의 렌즈 중심~스크린 하단 공식(-0.03197×인치)에서 환산한 고정값', source: SRC_L255 };
+
   // 고정형 본체 - 공식 사양서를 찾지 못한 기종. 광학 수치를 넣지 않고 계산하지 않는다 (noData).
   const fx = (id, model, series, lm, res, aspect, wt) => ({
     id, model, series, lm, res, nativeAspect: aspect, wt, type: 'FIXED',
@@ -149,9 +181,9 @@
 
     // 초고광속
     ic('EB-L30000U', 'FLAGSHIP', '30,000 lm', 'WUXGA (4KE)', '16:10', '약 63.8 kg (핸들 제외)', 'L25K'),
-    ic('EB-L25000U', 'FLAGSHIP', '자료 없음', 'WUXGA (4KE)', '16:10', '자료 없음', 'L25K'),
+    ic('EB-L25000U', 'FLAGSHIP', '25,000 lm', 'WUXGA (4KE)', '16:10', '약 65.6 kg', 'L25K'),
     ic('EB-L20000U', 'FLAGSHIP', '20,000 lm', 'WUXGA (4KE)', '16:10', '약 49.6 kg (렌즈 제외)', 'WUXGA_103'),
-    ic('EB-L12000Q', 'FLAGSHIP', '자료 없음', 'Native 4K', '16:9', '자료 없음', 'UHD_104',
+    ic('EB-L12000Q', 'FLAGSHIP', '12,000 lm', 'Native 4K', '16:9', '약 51.3 kg (렌즈 제외)', 'UHD_104',
       '렌즈 공식은 PQ 사양서 값. L12000Q 매뉴얼의 렌즈별 최소·최대 거리와 0.3% 이내 일치함을 확인. 렌즈 시프트 수치는 미확인'),
 
     // G 시리즈 - 0.76" LCD
@@ -177,17 +209,17 @@
     fv('EB-L570U', 'EB-L570U', 'FIXED_LASER', '5,200 lm', 'WUXGA (4KE)', '16:10', '약 8.3 kg', O_L770),
     fv('EB-L530U', 'EB-L530U', 'FIXED_LASER', '5,200 lm', 'WUXGA', '16:10', '약 8.2 kg', O_L735),
     fv('EB-L520U', 'EB-L520U', 'FIXED_LASER', '5,200 lm', 'WUXGA', '16:10', '약 7.7 kg', O_L520),
-    fx('EB-L610U', 'EB-L610U', 'FIXED_LASER', '자료 없음', 'WUXGA', '16:10', '자료 없음'),
-    fx('EB-L510U', 'EB-L510U', 'FIXED_LASER', '자료 없음', 'WUXGA', '16:10', '자료 없음'),
-    fx('EB-L400U', 'EB-L400U', 'FIXED_LASER', '자료 없음', 'WUXGA', '16:10', '자료 없음'),
+    fv('EB-L610U', 'EB-L610U', 'FIXED_LASER', '6,000 lm', 'WUXGA', '16:10', '약 8.5 kg', O_L610),
+    fv('EB-L510U', 'EB-L510U', 'FIXED_LASER', '5,000 lm', 'WUXGA', '16:10', '약 8.5 kg', O_L610),
+    fv('EB-L400U', 'EB-L400U', 'FIXED_LASER', '4,500 lm', 'WUXGA', '16:10', '약 7.8 kg', O_L400),
 
     // 소형 레이저 (일반 초점)
     fv('EB-L260F', 'EB-L260F', 'SMALL_LASER', '4,600 lm', 'Full HD', '16:9', '약 4.2 kg', O_L260F),
-    fx('EB-L255F', 'EB-L255F', 'SMALL_LASER', '자료 없음', 'Full HD', '16:9', '자료 없음'),
-    fx('EB-L250F', 'EB-L250F', 'SMALL_LASER', '자료 없음', 'Full HD', '16:9', '자료 없음'),
+    fv('EB-L255F', 'EB-L255F', 'SMALL_LASER', '4,500 lm', 'Full HD', '16:9', '약 4.1 kg', O_L255),
+    fv('EB-L250F', 'EB-L250F', 'SMALL_LASER', '4,500 lm', 'Full HD', '16:9', '약 4.1 kg', O_L255),
     fv('EB-L210W', 'EB-L210W', 'SMALL_LASER', '4,500 lm', 'WXGA', '16:10', '약 4.2 kg', O_L210W),
-    fx('EB-L200W', 'EB-L200W', 'SMALL_LASER', '자료 없음', 'WXGA', '16:10', '자료 없음'),
-    fx('EB-L200F', 'EB-L200F', 'SMALL_LASER', '자료 없음', 'Full HD', '16:9', '자료 없음'),
+    fv('EB-L200W', 'EB-L200W', 'SMALL_LASER', '4,200 lm', 'WXGA', '16:10', '약 4.1 kg', O_L200W),
+    fv('EB-L200F', 'EB-L200F', 'SMALL_LASER', '4,500 lm', 'Full HD', '16:9', '약 4.1 kg', O_L255),
 
     // 초단초점 (UST)
     fv('EB-810E', 'EB-810E (초단초점 4KE)', 'UST', '5,000 lm', '4K (4KE)', '16:9', '약 12.5 kg', O_810),
@@ -205,16 +237,16 @@
     // 램프형
     fv('EB-X31', 'EB-X31', 'FIXED_LAMP', '3,300 lm', 'XGA', '4:3', '약 2.4 kg', O_X31),
     fv('EB-1960', 'EB-1960', 'FIXED_LAMP', '5,000 lm', 'XGA', '4:3', '약 3.7 kg', O_1960),
-    fx('EB-2265U', 'EB-2265U', 'FIXED_LAMP', '자료 없음', 'WUXGA', '16:10', '자료 없음'),
-    fx('EB-2255U', 'EB-2255U', 'FIXED_LAMP', '자료 없음', 'WUXGA', '16:10', '자료 없음'),
-    fx('EB-2250U', 'EB-2250U', 'FIXED_LAMP', '자료 없음', 'WUXGA', '16:10', '자료 없음'),
-    fx('EB-2165W', 'EB-2165W', 'FIXED_LAMP', '자료 없음', 'WXGA', '16:10', '자료 없음'),
-    fx('EB-2155W', 'EB-2155W', 'FIXED_LAMP', '자료 없음', 'WXGA', '16:10', '자료 없음'),
-    fx('EB-2065', 'EB-2065', 'FIXED_LAMP', '자료 없음', 'XGA', '4:3', '자료 없음'),
-    fx('EB-2055', 'EB-2055', 'FIXED_LAMP', '자료 없음', 'XGA', '4:3', '자료 없음'),
-    fx('EB-2042', 'EB-2042', 'FIXED_LAMP', '자료 없음', 'XGA', '4:3', '자료 없음'),
-    fx('EB-992F', 'EB-992F', 'FIXED_LAMP', '자료 없음', 'Full HD', '16:9', '자료 없음'),
-    fx('EB-982W', 'EB-982W', 'FIXED_LAMP', '자료 없음', 'WXGA', '16:10', '자료 없음'),
+    fv('EB-2265U', 'EB-2265U', 'FIXED_LAMP', '5,500 lm', 'WUXGA', '16:10', '약 4.7 kg', O_2265),
+    fv('EB-2255U', 'EB-2255U', 'FIXED_LAMP', '5,000 lm', 'WUXGA', '16:10', '약 4.7 kg', O_2265),
+    fv('EB-2250U', 'EB-2250U', 'FIXED_LAMP', '5,000 lm', 'WUXGA', '16:10', '자료 없음', O_2265),
+    fv('EB-2165W', 'EB-2165W', 'FIXED_LAMP', '5,500 lm', 'WXGA', '16:10', '약 4.6 kg', O_2265),
+    fv('EB-2155W', 'EB-2155W', 'FIXED_LAMP', '5,000 lm', 'WXGA', '16:10', '약 4.3 kg', O_2155),
+    fv('EB-2065', 'EB-2065', 'FIXED_LAMP', '5,500 lm', 'XGA', '4:3', '약 4.4 kg', O_2065),
+    fv('EB-2055', 'EB-2055', 'FIXED_LAMP', '5,000 lm', 'XGA', '4:3', '자료 없음', O_2065),
+    fv('EB-2042', 'EB-2042', 'FIXED_LAMP', '4,400 lm', 'XGA', '4:3', '약 3.1 kg', O_2042),
+    fv('EB-992F', 'EB-992F', 'FIXED_LAMP', '4,000 lm', 'Full HD', '16:9', '약 3.1 kg', O_992),
+    fv('EB-982W', 'EB-982W', 'FIXED_LAMP', '4,200 lm', 'WXGA', '16:10', '약 3.1 kg', O_982),
     fx('EB-FH52', 'EB-FH52', 'FIXED_LAMP', '자료 없음', 'Full HD', '16:9', '자료 없음'),
     fx('EB-W51', 'EB-W51', 'FIXED_LAMP', '자료 없음', 'WXGA', '16:10', '자료 없음'),
     fx('EB-X51', 'EB-X51', 'FIXED_LAMP', '자료 없음', 'XGA', '4:3', '자료 없음'),

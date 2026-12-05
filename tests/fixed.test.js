@@ -79,10 +79,10 @@ test('고정 렌즈: 공식 확인 기종은 출처가 있고, 자료 없는 기
   const fixed = PROJECTORS.filter((p) => p.type === 'FIXED');
   fixed.filter((p) => p.verified).forEach((p) => assert.ok(p.source && /엡손 (사양서|사용설명서)/.test(p.source), p.id));
   const noData = fixed.filter((p) => !p.verified);
-  assert.strictEqual(fixed.length - noData.length, 28);
+  assert.strictEqual(fixed.length - noData.length, 45);
   // 공식 자료가 없는 기종은 광학 수치를 갖지 않음
   noData.forEach((p) => assert.ok(p.noData && p.lens === null, p.id));
-  assert.ok(noData.some((p) => p.id === 'EB-L695U') && noData.some((p) => p.id === 'EB-2250U'));
+  assert.ok(noData.some((p) => p.id === 'EB-L695U') && noData.some((p) => p.id === 'EB-E01'));
 });
 
 test('밝기·무게: 사양서 값 또는 "자료 없음"', () => {
@@ -96,7 +96,8 @@ test('밝기·무게: 사양서 값 또는 "자료 없음"', () => {
   assert.strictEqual(P('EB-PU2116W').wt, '약 24.3 kg (렌즈 제외)');
   assert.strictEqual(P('EB-L530U').wt, '약 8.2 kg');
   assert.strictEqual(P('EB-810E').wt, '약 12.5 kg');
-  assert.strictEqual(P('EB-L25000U').lm, '자료 없음');
+  assert.strictEqual(P('EB-L25000U').lm, '25,000 lm');
+  assert.strictEqual(P('EB-L12000Q').wt, '약 51.3 kg (렌즈 제외)');
 });
 
 test('EB-1960: 사용설명서 p.130 투사거리 표와 렌즈 중심~스크린 하단', () => {
@@ -119,5 +120,30 @@ test('EB-X31: 사용설명서 p.149~150 투사거리 표와 렌즈 중심~스크
     near(d.distWide * 100, mn, 1.5, `EB-X31 ${i}" ${r} WIDE`);
     near(d.distTele * 100, mx, 1.5, `EB-X31 ${i}" ${r} TELE`);
     near((0.389 * d.panel.h - d.screen.h / 2) / 10, b, 1.5, `EB-X31 ${i}" ${r} 하단`);
+  });
+});
+
+test('미국판 매뉴얼 투사거리 표 / L255F 계열 사양서 공식', () => {
+  // [본체, 인치, 비율, 최소, 최대, 렌즈 중심~스크린 하단(cm)]  출처: 각 기종 User's Guide Projection Distance 표
+  [['EB-2265U', 50, '16:10', 146, 243, -6], ['EB-2250U', 150, '16:10', 446, 738, -18], ['EB-2165W', 100, '16:10', 296, 491, -12],
+   ['EB-2155W', 150, '16:10', 451, 733, -5], ['EB-982W', 280, '16:10', 845, 1371, -9], ['EB-982W', 29, '16:10', 85, 140, -1],
+   ['EB-2065', 100, '4:3', 283, 460, -16], ['EB-2042', 150, '4:3', 426, 692, -24],
+   ['EB-992F', 30, '16:9', 87, 142, 0], ['EB-992F', 300, '16:9', 888, 1441, 1],
+   ['EB-L610U', 500, '16:10', 1476, 2384, null], ['EB-L400U', 100, '16:10', 292, 474, -5],
+   ['EB-L200W', 282, '16:10', 851, 1381, -9]].forEach(([id, i, r, mn, mx, b]) => {
+    const d = dist(id, i, r);
+    near(d.distWide * 100, mn, 1.5, `${id} ${i}" ${r} WIDE`);
+    near(d.distTele * 100, mx, 1.5, `${id} ${i}" ${r} TELE`);
+    if (b !== null) {
+      const s = P(id).lens.shift.v[0] / 100;
+      near((s * d.panel.h - d.screen.h / 2) / 10, b, 1.5, `${id} ${i}" ${r} 하단`);
+    }
+  });
+  // L255F 사양서: 비율별 공식 (16:9 패널, 16:10·4:3 은 세로 맞춤)
+  [['16:9', 2.9281, -3.418, 4.7337, -3.3404], ['16:10', 3.16543, -3.418, 5.11739, -3.3404],
+   ['4:3', 3.58352, -3.418, 5.79328, -3.3404]].forEach(([r, aw, bw, at, bt]) => {
+    const d = dist('EB-L250F', 120, r);
+    near(d.distWide * 100, aw * 120 + bw, 0.5, `L250F ${r} WIDE`);
+    near(d.distTele * 100, at * 120 + bt, 0.5, `L250F ${r} TELE`);
   });
 });
