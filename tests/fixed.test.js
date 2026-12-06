@@ -77,12 +77,13 @@ test('초단초점: 사양서 a 공식 비율별 재현, b 값', () => {
 
 test('고정 렌즈: 공식 확인 기종은 출처가 있고, 자료 없는 기종은 계산 수치가 없음', () => {
   const fixed = PROJECTORS.filter((p) => p.type === 'FIXED');
-  fixed.filter((p) => p.verified).forEach((p) => assert.ok(p.source && /엡손 (사양서|사용설명서)/.test(p.source), p.id));
+  fixed.filter((p) => p.verified).forEach((p) => assert.ok(p.source && /엡손 (사양서|사용설명서|한국 제품 페이지)/.test(p.source), p.id));
   const noData = fixed.filter((p) => !p.verified);
-  assert.strictEqual(fixed.length - noData.length, 45);
+  assert.strictEqual(fixed.length - noData.length, 60);
   // 공식 자료가 없는 기종은 광학 수치를 갖지 않음
   noData.forEach((p) => assert.ok(p.noData && p.lens === null, p.id));
   assert.ok(noData.some((p) => p.id === 'EB-L695U') && noData.some((p) => p.id === 'EB-E01'));
+  ['EB-972', 'EB-X500KG', 'EB-X550KG', 'EB-994F', 'EB-U50'].forEach((id) => assert.ok(P(id) && P(id).noData, id));
 });
 
 test('밝기·무게: 사양서 값 또는 "자료 없음"', () => {
@@ -146,4 +147,29 @@ test('미국판 매뉴얼 투사거리 표 / L255F 계열 사양서 공식', () 
     near(d.distWide * 100, aw * 120 + bw, 0.5, `L250F ${r} WIDE`);
     near(d.distTele * 100, at * 120 + bt, 0.5, `L250F ${r} TELE`);
   });
+});
+
+test('한국 판매 기종 추가분: 사양서·매뉴얼 표 / 공식', () => {
+  // [본체, 인치, 비율, 최소, 최대]  출처: L890 사양서 SE·SU 표, cpd-65860 표, PowerLite W55+ 표
+  [['EB-L795SE', 400, '16:10', 695, 1189], ['EB-L790SU', 400, '16:10', 695, 1189], ['EB-L695SE', 500, '16:10', 558, 784],
+   ['EB-FH08', 100, '16:9', 268, 322], ['EB-E12', 100, '4:3', 294, 590], ['EB-W55', 100, '16:10', 281, 338],
+   ['EB-X52', 100, '4:3', 302, 363], ['EB-L895E', 300, '16:10', 884, 1429], ['EB-L270F', 100, '16:9', 290, 468]]
+    .forEach(([id, i, r, mn, mx]) => {
+      const d = dist(id, i, r);
+      near(d.distWide * 100, mn, 1.5, `${id} ${i}" ${r} WIDE`);
+      near(d.distTele * 100, mx, 1.5, `${id} ${i}" ${r} TELE`);
+    });
+  // L210SF 사양서 공식 (16:9): 거리 1.0443x-3.7059 / 1.40981x-3.7059, 렌즈 중심~스크린 하단 0.12976x / 0.39309x
+  const d = dist('EB-L210SF', 100, '16:9');
+  near(d.distWide * 100, 100.72, 0.1, 'L210SF WIDE');
+  near(d.distTele * 100, 137.27, 0.1, 'L210SF TELE');
+  const v = P('EB-L210SF').lens.shift.v;
+  near((v[0] / 100 - 0.5) * d.panel.h / 10, 12.976, 0.2, 'L210SF WIDE 하단');
+  near((v[1] / 100 - 0.5) * d.panel.h / 10, 39.309, 0.2, 'L210SF TELE 하단');
+  // 제품 페이지 두 점 공식: W56S 50"·300" WIDE 64·394 cm, 1486G 65"·100" WIDE 39.2·61.3 cm
+  near(dist('EB-W56S', 50, '16:10').distWide * 100, 64, 0.5, 'W56S 50"');
+  near(dist('EB-W56S', 222, '16:10').distTele * 100, 394, 0.5, 'W56S 222" TELE');
+  near(dist('EB-1486G', 100, '16:9').distWide * 100, 61.3, 0.5, '1486G 100"');
+  near(dist('EB-L720U', 500, '16:10').distWide * 100, 1476, 1, 'L720U 500"');
+  ['EB-W56S', 'EB-1486G', 'EB-L720U'].forEach((id) => assert.strictEqual(P(id).lens.shift, null, id));
 });

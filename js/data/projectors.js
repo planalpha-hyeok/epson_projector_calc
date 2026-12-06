@@ -138,6 +138,50 @@
   const O_L200W = { wide: [3.0264, -2.76], tele: [4.90715, -2.7897], shift: { v: [47.6, 47.6], h: [0, 0] },
     shiftNote: '렌즈 시프트 없음. 수직 위치는 사양서의 렌즈 중심~스크린 하단 공식(-0.03197×인치)에서 환산한 고정값', source: SRC_L255 };
 
+  // ---- 엡손 한국 판매 목록 대조 후 추가 기종 ----
+  // L895E: L890 사양서 (L895U 와 같은 공식)
+  // L795SE / L790SU / L695SE: L890 사양서의 SE·SU 투사거리 표를 직선 근사, 시프트는 사양서 값
+  const O_L795S = { wide: [1.74498, -2.8162], tele: [2.98272, -4.4044], shift: { v: [-50, 50], h: [-20, 20] },
+    zoomNote: '거리 공식은 사양서 투사거리 표를 직선 근사한 값 (표와 차이 1 cm 이내)', source: SRC_L890 + ' (SE·SU 투사거리 표)' };
+  const O_L695SE = { wide: [1.12417, -3.7539], tele: [1.57431, -3.0331], shift: { v: [-50, 50], h: [-20, 20] },
+    zoomNote: '거리 공식은 사양서 투사거리 표를 직선 근사한 값 (표와 차이 1 cm 이내)', source: SRC_L890 + ' (SE 투사거리 표)' };
+  // L210SF (16:9) / L210SW (16:10): 유럽 사양서 공식. 렌즈 시프트 없음, 디지털 줌에 따라 수직 위치가 바뀜
+  //   수직 위치: 사양서의 렌즈 중심~스크린 하단 공식(WIDE/TELE)에서 환산
+  const SRC_L210S = '엡손 사양서 EB-L210SF/L210SW Rev1.0 (Projection Distance Formula, 유럽판)';
+  const S_NOTE_L210S = (w, t) => `렌즈 시프트 없음. 수직 위치는 사양서의 렌즈 중심~스크린 하단 공식에서 환산 (WIDE ${w}%, TELE ${t}%). 디지털 줌 위치에 따라 이 범위 안의 한 값으로 고정됨`;
+  const O_L210SF = { wide: [1.0443, -3.7059], tele: [1.40981, -3.7059], shift: { v: [60.4, 81.6], h: [0, 0] },
+    shiftNote: S_NOTE_L210S(60.4, 81.6), zoomNote: DIGITAL, source: SRC_L210S };
+  const O_L210SW = { wide: [1.0837, -3.6624], tele: [1.463, -3.6624], shift: { v: [61.8, 83.4], h: [0, 0] },
+    shiftNote: S_NOTE_L210S(61.8, 83.4), zoomNote: DIGITAL, source: SRC_L210S };
+  // L270F: 미국 매뉴얼 표 값이 L260F 와 같음
+  const O_L270F = Object.assign({}, O_L260F, {
+    source: '엡손 사용설명서 PowerLite L210W/L260F/L265F/L270F User\'s Guide (Projection Distance) — 미국판, 표 값이 L260F 와 같음' });
+  // FH08 / E12 / X52: 엡손 사용설명서 cpd-65860 투사거리 표
+  const SRC_65860 = '엡손 사용설명서 EB-992F/FH08/X52/E12 계열 User\'s Guide (cpd-65860, Projection Distance)';
+  const O_FH08 = { wide: [2.71108, -2.8116], tele: [3.25219, -2.9096], shift: { v: [42.9, 42.9], h: [0, 0] },
+    shiftNote: FIX_NOTE, zoomNote: '광학 줌 1.2배. ' + FIT_NOTE('16:9'), source: SRC_65860 };
+  const O_E12 = { wide: [2.95953, -1.8751], tele: [5.91875, -1.875], shift: { v: [39.0, 39.0], h: [0, 0] },
+    shiftNote: FIX_NOTE,
+    zoomNote: '디지털 줌 1.0~2.0배 (TELE 쪽은 영상 축소). 매뉴얼 표의 TELE 값은 175" 까지만 있음. 거리 공식은 매뉴얼 표(4:3)를 직선 근사한 값',
+    source: SRC_65860 };
+  const O_X52 = Object.assign({}, O_X31, { source: SRC_65860 + ' / 표 값이 EB-X31 과 같음' });
+  // W55: 미국 매뉴얼(PowerLite W55+) 16:10 표 10행 직선 근사
+  const O_W55 = { wide: [2.84327, -2.7607], tele: [3.41144, -2.6421], shift: { v: [41.1, 41.1], h: [0, 0] },
+    shiftNote: FIX_NOTE, zoomNote: '광학 줌 1.2배. ' + FIT_NOTE(10),
+    source: '엡손 사용설명서 PowerLite W55+ 계열 User\'s Guide (Projection Distance) — 미국판 동일 기종' };
+  // 아래 3기종은 매뉴얼 표를 구하지 못해 엡손 한국 제품 페이지의 최소·최대 화면/거리 두 점으로만 공식을 만듦.
+  //   수직 위치 자료가 없어 설치 높이는 계산하지 않음 (shift 없음)
+  const O_W56S = { wide: [1.32, -2.0], tele: [1.78378, -2.0], zoomNote: DIGITAL + ' 공식은 제품 페이지의 최소·최대 두 점으로 만든 값',
+    shiftNote: '수직 위치(렌즈 중심~스크린 하단) 자료 없음',
+    source: '엡손 한국 제품 페이지 EB-W56S 사양 (화면 크기 50"~300" / 37"~222", 거리 64~394 cm)' };
+  const O_1486G = { wide: O_805.wide, tele: O_805.tele, zoomNote: DIGITAL,
+    shiftNote: '초단초점. 높이(b, c) 자료 없음. 거리 a 의 기준점은 제품 페이지에 표시되지 않음',
+    source: '엡손 한국 제품 페이지 EB-1486G 사양 (WIDE 65"~100" / TELE 48"~74", 거리 39.2~61.3 cm) — 값이 EB-805F/1485Fi 공식과 0.2 cm 이내로 일치' };
+  const O_L720U = Object.assign({}, STD, {
+    zoomNote: 'TELE 공식은 같은 계열(L730U 등) STD 공식을 적용. 제품 페이지에는 WIDE 거리만 있음',
+    shiftNote: '렌즈 시프트 없음(제품 페이지). 수직 위치 자료 없음',
+    source: '엡손 한국 제품 페이지 EB-L720U 사양 (50"~500", WIDE 1.44~14.76 m) — WIDE 값이 STD 공식과 일치' });
+
   // 고정형 본체 - 공식 사양서를 찾지 못한 기종. 광학 수치를 넣지 않고 계산하지 않는다 (noData).
   const fx = (id, model, series, lm, res, aspect, wt) => ({
     id, model, series, lm, res, nativeAspect: aspect, wt, type: 'FIXED',
@@ -196,13 +240,19 @@
 
     // 회의실/강의실 레이저 고정형
     fv('EB-L770U', 'EB-L770U', 'FIXED_LASER', '7,000 lm', 'WUXGA (4KE)', '16:10', '약 8.5 kg', O_L770),
+    fv('EB-L775U', 'EB-L775U', 'FIXED_LASER', '7,000 lm', 'WUXGA (4KE)', '16:10', '약 8.5 kg', O_L770),
     fv('EB-L735U', 'EB-L735U', 'FIXED_LASER', '7,000 lm', 'WUXGA', '16:10', '약 8.4 kg', O_L735),
     fv('EB-L730U', 'EB-L730U', 'FIXED_LASER', '7,000 lm', 'WUXGA', '16:10', '약 8.4 kg', O_L735),
+    fv('EB-L720U', 'EB-L720U', 'FIXED_LASER', '7,000 lm', 'WUXGA', '16:10', '자료 없음', O_L720U),
     fx('EB-L695U', 'EB-L695U', 'FIXED_LASER', '자료 없음', 'WUXGA', '16:10', '자료 없음'),
     fv('EB-L895U', 'EB-L895U', 'FIXED_LASER', '8,000 lm', 'WUXGA', '16:10', '약 8.5 kg', O_L890),
+    fv('EB-L895E', 'EB-L895E', 'FIXED_LASER', '8,000 lm', 'WUXGA', '16:10', '약 8.5 kg', O_L890),
     fv('EB-L890U', 'EB-L890U', 'FIXED_LASER', '8,000 lm', 'WUXGA', '16:10', '약 8.5 kg', O_L890),
     fv('EB-L790U', 'EB-L790U', 'FIXED_LASER', '7,300 lm', 'WUXGA', '16:10', '약 8.2 kg', O_L890),
     fv('EB-L690U', 'EB-L690U', 'FIXED_LASER', '6,500 lm', 'WUXGA', '16:10', '약 8.2 kg', O_L890),
+    fv('EB-L795SE', 'EB-L795SE (단초점)', 'FIXED_LASER', '7,000 lm', 'WUXGA', '16:10', '약 9.3 kg', O_L795S),
+    fv('EB-L790SU', 'EB-L790SU (단초점)', 'FIXED_LASER', '7,000 lm', 'WUXGA', '16:10', '약 9.2 kg', O_L795S),
+    fv('EB-L695SE', 'EB-L695SE (단초점)', 'FIXED_LASER', '6,000 lm', 'WUXGA', '16:10', '약 9.3 kg', O_L695SE),
     fv('EB-L635SU', 'EB-L635SU (단초점)', 'FIXED_LASER', '6,000 lm', 'WUXGA', '16:10', '약 8.4 kg', O_SU),
     fv('EB-L630SU', 'EB-L630SU (단초점)', 'FIXED_LASER', '6,000 lm', 'WUXGA', '16:10', '약 8.4 kg', O_SU),
     fv('EB-L630U', 'EB-L630U', 'FIXED_LASER', '6,200 lm', 'WUXGA', '16:10', '약 8.4 kg', O_L735),
@@ -215,11 +265,14 @@
 
     // 소형 레이저 (일반 초점)
     fv('EB-L260F', 'EB-L260F', 'SMALL_LASER', '4,600 lm', 'Full HD', '16:9', '약 4.2 kg', O_L260F),
+    fv('EB-L270F', 'EB-L270F', 'SMALL_LASER', '5,200 lm', 'Full HD', '16:9', '약 4.2 kg', O_L270F),
     fv('EB-L255F', 'EB-L255F', 'SMALL_LASER', '4,500 lm', 'Full HD', '16:9', '약 4.1 kg', O_L255),
     fv('EB-L250F', 'EB-L250F', 'SMALL_LASER', '4,500 lm', 'Full HD', '16:9', '약 4.1 kg', O_L255),
     fv('EB-L210W', 'EB-L210W', 'SMALL_LASER', '4,500 lm', 'WXGA', '16:10', '약 4.2 kg', O_L210W),
     fv('EB-L200W', 'EB-L200W', 'SMALL_LASER', '4,200 lm', 'WXGA', '16:10', '약 4.1 kg', O_L200W),
     fv('EB-L200F', 'EB-L200F', 'SMALL_LASER', '4,500 lm', 'Full HD', '16:9', '약 4.1 kg', O_L255),
+    fv('EB-L210SF', 'EB-L210SF (단초점)', 'SMALL_LASER', '4,000 lm', 'Full HD', '16:9', '약 4.6 kg', O_L210SF),
+    fv('EB-L210SW', 'EB-L210SW (단초점)', 'SMALL_LASER', '4,000 lm', 'WXGA', '16:10', '약 4.6 kg', O_L210SW),
 
     // 초단초점 (UST)
     fv('EB-810E', 'EB-810E (초단초점 4KE)', 'UST', '5,000 lm', '4K (4KE)', '16:9', '약 12.5 kg', O_810),
@@ -233,9 +286,15 @@
     fv('EB-735Fi', 'EB-735Fi (전자칠판 UST)', 'UST', '3,600 lm', 'Full HD', '16:9', '약 5.8 kg', O_755),
     fv('EB-725W', 'EB-725W (초단초점)', 'UST', '4,000 lm', 'WXGA', '16:10', '약 5.7 kg', O_725),
     fv('EB-1485Fi', 'EB-1485Fi (전자칠판 UST)', 'UST', '5,000 lm', 'Full HD', '16:9', '약 9.3 kg (케이블 커버 제외)', O_805),
+    fv('EB-1486G', 'EB-1486G (초단초점)', 'UST', '자료 없음', 'Full HD', '16:9', '자료 없음', O_1486G),
 
     // 램프형
     fv('EB-X31', 'EB-X31', 'FIXED_LAMP', '3,300 lm', 'XGA', '4:3', '약 2.4 kg', O_X31),
+    fv('EB-X52', 'EB-X52', 'FIXED_LAMP', '3,800 lm', 'XGA', '4:3', '약 2.5 kg', O_X52),
+    fv('EB-E12', 'EB-E12', 'FIXED_LAMP', '3,600 lm', 'XGA', '4:3', '약 2.4 kg', O_E12),
+    fv('EB-FH08', 'EB-FH08', 'FIXED_LAMP', '3,600 lm', 'Full HD', '16:9', '약 2.7 kg', O_FH08),
+    fv('EB-W55', 'EB-W55', 'FIXED_LAMP', '4,000 lm', 'WXGA', '16:10', '약 2.6 kg', O_W55),
+    fv('EB-W56S', 'EB-W56S (단초점)', 'FIXED_LAMP', '3,700 lm', 'WXGA', '16:10', '약 3.1 kg', O_W56S),
     fv('EB-1960', 'EB-1960', 'FIXED_LAMP', '5,000 lm', 'XGA', '4:3', '약 3.7 kg', O_1960),
     fv('EB-2265U', 'EB-2265U', 'FIXED_LAMP', '5,500 lm', 'WUXGA', '16:10', '약 4.7 kg', O_2265),
     fv('EB-2255U', 'EB-2255U', 'FIXED_LAMP', '5,000 lm', 'WUXGA', '16:10', '약 4.7 kg', O_2265),
@@ -250,7 +309,13 @@
     fx('EB-FH52', 'EB-FH52', 'FIXED_LAMP', '자료 없음', 'Full HD', '16:9', '자료 없음'),
     fx('EB-W51', 'EB-W51', 'FIXED_LAMP', '자료 없음', 'WXGA', '16:10', '자료 없음'),
     fx('EB-X51', 'EB-X51', 'FIXED_LAMP', '자료 없음', 'XGA', '4:3', '자료 없음'),
-    fx('EB-E01', 'EB-E01', 'FIXED_LAMP', '자료 없음', 'XGA', '4:3', '자료 없음')
+    fx('EB-E01', 'EB-E01', 'FIXED_LAMP', '자료 없음', 'XGA', '4:3', '자료 없음'),
+    // 아래 기종은 공식 자료끼리 값이 다르거나(972, X500KG, X550KG) 거리 공식 자료가 없어(994F, U50) 계산하지 않음
+    fx('EB-972', 'EB-972', 'FIXED_LAMP', '자료 없음', 'XGA', '4:3', '자료 없음'),
+    fx('EB-X500KG', 'EB-X500KG', 'FIXED_LAMP', '자료 없음', 'XGA', '4:3', '자료 없음'),
+    fx('EB-X550KG', 'EB-X550KG', 'FIXED_LAMP', '자료 없음', 'XGA', '4:3', '자료 없음'),
+    fx('EB-994F', 'EB-994F', 'FIXED_LAMP', '자료 없음', 'Full HD', '16:9', '자료 없음'),
+    fx('EB-U50', 'EB-U50', 'FIXED_LAMP', '자료 없음', 'WUXGA', '16:10', '자료 없음')
   ];
 
   root.EPC = root.EPC || {};

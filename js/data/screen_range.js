@@ -26,6 +26,12 @@
   const S_992 = '엡손 사용설명서 PowerLite E20/X49/W49/982W/992F User\'s Guide (Image size)';
   const S_L615 = '엡손 사용설명서 PowerLite L400U/L510U/L610U User\'s Guide (Image size)';
   const S_L255 = '엡손 사양서 EB-L255F/L250F/L200F/L200W/L200X Rev.1.1 (Screen size)';
+  const S_L890S = S_L890 + ' (SE·SU 투사거리 표 범위)';
+  const S_L210S = '엡손 사양서 EB-L210SF/L210SW Rev1.0 (Screen size)';
+  const S_L270 = '엡손 사용설명서 PowerLite L210W/L260F/L265F/L270F User\'s Guide (Image size)';
+  const S_65860 = '엡손 사용설명서 EB-992F/FH08/X52/E12 계열 User\'s Guide (cpd-65860, 투사거리 표 범위)';
+  const S_W55 = '엡손 사용설명서 PowerLite W55+ 계열 User\'s Guide (Image size)';
+  const S_KR = (m) => `엡손 한국 제품 페이지 ${m} 사양`;
   const N_MB62 = (lo, hi) => `벽걸이 금구 ELPMB62 사용 시 ${lo}~${hi}인치`;
 
   const BY_MODEL = {
@@ -51,7 +57,16 @@
     'EB-992F': r(30, 300, S_992), 'EB-982W': r(29, 280, S_992),
     'EB-L610U': r(50, 500, S_L615), 'EB-L510U': r(50, 500, S_L615), 'EB-L400U': r(50, 500, S_L615),
     'EB-L255F': r(40, 500, S_L255), 'EB-L250F': r(40, 500, S_L255), 'EB-L200F': r(40, 500, S_L255),
-    'EB-L200W': r(29, 282, S_L255)
+    'EB-L200W': r(29, 282, S_L255),
+    'EB-L895E': r(50, 500, S_L890), 'EB-L775U': r(50, 500, S_L770),
+    'EB-L795SE': r(60, 400, S_L890S), 'EB-L790SU': r(60, 400, S_L890S), 'EB-L695SE': r(80, 500, S_L890S),
+    'EB-L210SF': r(55, 125, S_L210S), 'EB-L210SW': r(53, 120, S_L210S), 'EB-L270F': r(31, 310, S_L270),
+    'EB-FH08': r(34, 337, S_65860), 'EB-X52': r(30, 300, S_65860),
+    'EB-E12': r(15, 350, S_65860, 'WIDE 30~350인치, TELE 15~175인치'),
+    'EB-W55': r(33, 320, S_W55),
+    'EB-W56S': r(37, 300, S_KR('EB-W56S'), 'WIDE 50~300인치, TELE 37~222인치'),
+    'EB-1486G': r(48, 100, S_KR('EB-1486G'), 'WIDE 65~100인치, TELE 48~74인치'),
+    'EB-L720U': r(50, 500, S_KR('EB-L720U'))
   };
 
   // ---- 교체형: 본체 그룹별 렌즈 범위 (def = 목록에 없는 렌즈) ----
